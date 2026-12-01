@@ -49,9 +49,14 @@ AZURE_VOICELIVE_MODEL=gpt-4.1          # gpt-realtime is not available in every 
 # AZURE_VOICELIVE_API_KEY=<key>        # optional; defaults to the Azure Foundry key
 
 # Real e-mail / SMS to the four contact travelers (optional; otherwise recorded as not configured)
+AZURE_COMMUNICATION_CONNECTION_STRING=<connection string>   # Azure Communication Services e-mail (preferred)
+AZURE_EMAIL_SENDER=<MailFrom address of the linked domain>
+AZURE_EMAIL_PER_MINUTE=4               # the service allows 5 a minute and 10 an hour; stay below
+AZURE_EMAIL_PER_HOUR=9                 # e-mail is only ever sent to the four registered contacts
+# Used when Azure is not configured:
 SENDGRID_API_KEY=<SG.… key>            # Twilio SendGrid e-mail; the Twilio SID/token cannot send e-mail
 SENDGRID_FROM=<verified sender address>
-# SMTP is the fallback when no SendGrid key is set:
+# SMTP is the last fallback:
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=<gmail address>

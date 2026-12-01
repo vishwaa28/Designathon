@@ -567,6 +567,7 @@ export default function CrowdMonitor() {
           <p className="mt-1 text-[12.5px]">
             E-mail sent: {result.delivery.email_sent} · SMS sent: {result.delivery.sms_sent} · failed: {result.delivery.failed}
             {result.delivery.not_configured ? ` · not configured: ${result.delivery.not_configured}` : ''}
+            {result.delivery.rate_limited ? ` · held by e-mail rate limit: ${result.delivery.rate_limited}` : ''}
           </p>
         </div>
       )}

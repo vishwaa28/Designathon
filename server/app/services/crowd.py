@@ -283,7 +283,8 @@ def send_reroute(terminal_id: str, force: bool = False) -> dict:
                 outbound.append((rec, dict(x), None))
         store.notifications.extend(records)
     counts = delivery.deliver_many(outbound) if outbound else {"email_sent": 0, "sms_sent": 0, "failed": 0,
-                                                              "not_configured": 0, "recipients": 0}
+                                                              "not_configured": 0, "skipped": 0, "rate_limited": 0,
+                                                              "recipients": 0}
     helped = [r for r in rows if r["at_risk"] or r["priority"]]
     src = max(security, key=lambda c: c["wait_min"])["id"]
     out = p["outlook"]

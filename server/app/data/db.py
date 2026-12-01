@@ -197,6 +197,19 @@ def log_delivery(record: dict, results: list[dict]) -> None:
         )
 
 
+def email_attempt_times(provider: str, limit: int = 60) -> list[str]:
+    """Timestamps of the latest e-mail attempts through a provider (sent or failed), newest first.
+
+    Used to rebuild a rate-limit window after a restart, since the server reloads on every code change."""
+    try:
+        rows = _query(
+            "SELECT sent_at FROM delivery_log WHERE channel = 'EMAIL' AND provider = ? "
+            "AND status IN ('SENT', 'FAILED') ORDER BY id DESC LIMIT ?", [provider, limit])
+        return [r["sent_at"] for r in rows if r["sent_at"]]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def recent_deliveries(limit: int = 20, pnr: str | None = None) -> list[dict]:
     sql = "SELECT * FROM delivery_log" + (" WHERE pnr = ?" if pnr else "") + " ORDER BY id DESC LIMIT ?"
     return [dict(r) for r in _query(sql, ([pnr] if pnr else []) + [limit])]
