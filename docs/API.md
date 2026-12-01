@@ -58,11 +58,13 @@ Base URL: `http://localhost:8000/api` (proxied as `/api` by the Vite dev server)
 
 The four contact travelers (`contact: true`) are booked on every flight (one booking per flight, references derived from the base reference, e.g. `VSH101`). Real e-mail and SMS go out once per person per run, for the soonest affected flight; the other contact bookings get a record with `deliveries: []` that can be sent with `/notifications/{id}/resend`. `/delivery/status` lists the four people (primary bookings).
 
-Only the four contact travelers (`contact: true`) receive real messages; every other notification is a simulated record. Each delivered notification carries `deliveries: [{channel, to, status, provider, error}]` and `status` `SENT` / `PARTIAL` / `FAILED` / `NOT_CONFIGURED`.
+Only the four contact travelers (`contact: true`) receive real messages; every other notification is a simulated record. Each delivered notification carries `deliveries: [{channel, to, status, provider, error}]` and `status` `SENT` / `PARTIAL` / `FAILED` / `NOT_CONFIGURED` / `SKIPPED` / `RATE_LIMITED`.
+
+E-mail uses Azure Communication Services when configured (then SendGrid, then SMTP). Azure allows 5 e-mails a minute and 10 an hour, so e-mail is sent only to the four contact addresses (`SKIPPED` for anything else) and a sliding window of 4 a minute and 9 an hour is enforced (`RATE_LIMITED` when exhausted, never queued). The window is rebuilt from `delivery_log` after a restart, and failed attempts count. One full run therefore uses 4 of the 9 hourly e-mails, and so does `Send test` to all four contacts.
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/delivery/status` | `{email: {configured, provider, host, sender}, sms: {configured, provider}, contacts: [...]}` with masked e-mail and phone, current trip and last notification |
+| GET | `/delivery/status` | `{email: {configured, provider, sender, recipients, quota: {per_minute, per_hour, used_minute, used_hour}}, sms: {configured, provider}, contacts: [...]}` with masked e-mail and phone, current trip and last notification |
 | POST | `/delivery/test` | Body `{"pnr": "VSHWA1" \| null, "channels": ["EMAIL", "SMS"]}`. `pnr` null sends to all four contacts |
 | POST | `/notifications/{id}/resend` | Re-send one contact notification by e-mail and SMS |
 

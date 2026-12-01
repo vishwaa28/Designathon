@@ -50,8 +50,16 @@ class Settings:
 
     voice_audio_processing = (_env("AZURE_VOICELIVE_AUDIO_PROCESSING", default="true") or "true").lower() == "true"
 
-    # E-mail: Twilio SendGrid (API key) or plain SMTP. EMAIL_PROVIDER=sendgrid|smtp, else SendGrid when its key is set.
+    # E-mail: Azure Communication Services, Twilio SendGrid or plain SMTP. EMAIL_PROVIDER=azure|sendgrid|smtp forces
+    # one; otherwise the first configured of Azure, SendGrid, SMTP is used.
     email_provider = (_env("EMAIL_PROVIDER", default="") or "").lower()
+    azure_email_connection_string = _env("AZURE_COMMUNICATION_CONNECTION_STRING", "AZURE_EMAIL_CONNECTION_STRING")
+    azure_email_sender = _env("AZURE_EMAIL_SENDER")
+    # The service allows 5 e-mails a minute and 10 an hour; stay one below each so a manual test is never blocked.
+    azure_email_per_minute = int(_env("AZURE_EMAIL_PER_MINUTE", default="4"))
+    azure_email_per_hour = int(_env("AZURE_EMAIL_PER_HOUR", default="9"))
+    # Comma-separated override of who may receive e-mail; empty means the registered contact travelers only.
+    email_allowed_recipients = _env("EMAIL_ALLOWED_RECIPIENTS")
     sendgrid_api_key = _env("SENDGRID_API_KEY")
     sendgrid_from = _env("SENDGRID_FROM", "SENDGRID_FROM_EMAIL")
     sendgrid_from_name = _env("SENDGRID_FROM_NAME", default="Meridian Airways Disruption Desk")

@@ -10,6 +10,8 @@ const RESULT = {
   SENT: { tone: 'emerald', label: 'Sent' },
   FAILED: { tone: 'rose', label: 'Failed' },
   NOT_CONFIGURED: { tone: 'slate', label: 'Not configured' },
+  SKIPPED: { tone: 'slate', label: 'Skipped' },
+  RATE_LIMITED: { tone: 'amber', label: 'Rate limited' },
 }
 
 export function DeliveryChips({ deliveries }) {
@@ -43,6 +45,11 @@ function Provider({ icon: Icon, label, info }) {
         <p className="truncate text-[11.5px] text-slate-500">
           {info.configured ? `${info.provider}${info.sender ? ` · ${info.sender}` : ''}` : 'Credentials not set'}
         </p>
+        {info.configured && info.quota && (
+          <p className="text-[11px] text-slate-400">
+            {info.quota.used_hour}/{info.quota.per_hour} this hour · {info.quota.used_minute}/{info.quota.per_minute} this minute
+          </p>
+        )}
       </div>
     </div>
   )

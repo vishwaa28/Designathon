@@ -25,3 +25,6 @@ server/data/
 *.db
 *.db-wal
 *.db-shm
+
+# Local scratch scripts that contain credentials
+server/email_check.py

@@ -80,7 +80,9 @@ export default function NotificationsPanel({ inc }) {
               label="Real e-mail / SMS"
               value={`${n.delivery.email_sent} / ${n.delivery.sms_sent}`}
               tone={n.delivery.failed ? 'amber' : n.delivery.email_sent + n.delivery.sms_sent ? 'emerald' : undefined}
-              hint={n.delivery.not_configured ? 'Provider credentials not set' : `${n.delivery.recipients} contact travelers`}
+              hint={n.delivery.not_configured ? 'Provider credentials not set'
+                : n.delivery.rate_limited ? `${n.delivery.rate_limited} held by e-mail rate limit`
+                : `${n.delivery.recipients} contact travelers`}
             />
           )}
         </div>
