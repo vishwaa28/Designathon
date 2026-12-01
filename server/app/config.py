@@ -94,7 +94,11 @@ class Settings:
     agent_step_delay_s = float(_env("AGENT_STEP_DELAY_SECONDS", default="0.8"))
     weather_api_enabled = (_env("WEATHER_API_ENABLED", default="true") or "true").lower() == "true"
     telemetry_interval_s = float(_env("TELEMETRY_INTERVAL_SECONDS", default="6"))
-    cors_origins = [o.strip() for o in (_env("CORS_ORIGINS", default="http://localhost:5173,http://127.0.0.1:5173") or "").split(",") if o.strip()]
+    # Browsers allowed to call the API cross-origin: local dev, the Render frontend, plus anything in CORS_ORIGINS.
+    cors_origins = list(dict.fromkeys(
+        ["http://localhost:5173", "http://127.0.0.1:5173", "https://arro-discruption-recovery.onrender.com"]
+        + [o.strip().rstrip("/") for o in (_env("CORS_ORIGINS", default="") or "").split(",") if o.strip()]
+    ))
 
 
 settings = Settings()

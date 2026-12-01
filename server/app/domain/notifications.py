@@ -16,6 +16,8 @@ def _portal_base() -> str:
         return f"https://{os.environ['VERCEL_PROJECT_PRODUCTION_URL']}"
     if os.getenv("VERCEL_URL"):
         return f"https://{os.environ['VERCEL_URL']}"
+    if os.getenv("RENDER"):  # set by Render on its services; the portal is the separate frontend site
+        return "https://arro-discruption-recovery.onrender.com"
     return "http://localhost:5173"
 
 
