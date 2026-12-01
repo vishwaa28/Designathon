@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from './api'
 
 const PLAYBACK_RATE = 24000
 
@@ -203,9 +204,8 @@ export function useVoiceAgent({ pnr, name, language, onBookingChanged }) {
         gain.connect(analyser)
         analyser.connect(ctx.destination)
 
-        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws'
         const query = new URLSearchParams({ pnr, name, lang: langOverride || language })
-        const ws = new WebSocket(`${proto}://${window.location.host}/api/voice/ws?${query}`)
+        const ws = new WebSocket(api.wsUrl(`/voice/ws?${query}`))
         ws.binaryType = 'arraybuffer'
         Object.assign(r, { ws, ctx, node, stream, gain, analyser, ready: false, nextTime: 0, muted: false })
 
